@@ -80,13 +80,31 @@ function schedule() {
   if (!timer) timer = setTimeout(() => { timer = null; scan(); }, 250);
 }
 
+// Same mark as icons/icon.svg, built by hand so X's page rules cannot block it.
+function logo() {
+  const make = (tag, attrs) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    return node;
+  };
+  const svg = make('svg', { viewBox: '0 0 128 128', width: 24, height: 24, 'aria-hidden': 'true' });
+  svg.append(
+    make('rect', { width: 128, height: 128, rx: 30, fill: '#2b63ff' }),
+    make('path', { fill: '#fff', 'fill-rule': 'evenodd', d: 'M34 22h34a28 28 0 0 1 0 56H57v28L45.5 94.5 34 106zM57 42v16h11a8 8 0 0 0 0-16z' }));
+  return svg;
+}
+
 function toast(message) {
   document.getElementById('postkeep-toast')?.remove();
   const el = document.createElement('div');
   el.id = 'postkeep-toast';
-  el.textContent = message;
-  el.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:2147483647;padding:8px 14px;border-radius:8px;background:#111;color:#fff;font:14px sans-serif';
+  el.setAttribute('role', 'status');
+  el.append(logo(), message);
+  el.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:2147483647;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:14px;background:#161617;color:#fff;border:1px solid #ffffff24;box-shadow:0 8px 28px #0004;font:600 14px/1.4 "Segoe UI",system-ui,sans-serif';
   document.body.appendChild(el);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' });
+  }
   setTimeout(() => el.remove(), 2000);
 }
 

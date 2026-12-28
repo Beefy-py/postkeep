@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 let posts = [];
 let limit = 50;
+let reason = '';
 
 // textContent only: saved posts are untrusted and must never be run as HTML.
 function el(tag, props = {}, ...children) {
@@ -9,20 +10,42 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-async function mediaElement(url, tag) {
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  use.setAttribute('href', `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
+const day = (iso) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+async function mediaElement(url, tag, handle) {
   const saved = await DB.get('media', url);
   if (!saved) return el('p', { className: 'meta', textContent: 'Media not downloaded (yet)' });
-  return el(tag, { src: URL.createObjectURL(saved.blob), controls: tag === 'video' });
+  const src = URL.createObjectURL(saved.blob);
+  if (tag === 'video') return el('video', { src, controls: true });
+  return el('a', { href: src, target: '_blank', title: 'Open full image' },
+    el('img', { src, alt: `Image posted by @${handle}` }));
 }
 
 async function card(post) {
   const node = el('article', {},
-    el('strong', { textContent: post.name }),
-    el('span', { className: 'meta', textContent: ` @${post.handle} · ${new Date(post.postedAt).toLocaleString()}` }),
+    el('div', { className: 'author' },
+      el('span', { className: 'avatar', ariaHidden: 'true', textContent: post.handle[0].toUpperCase() }),
+      el('div', {},
+        el('strong', { textContent: post.name }),
+        el('span', { className: 'meta' }, `@${post.handle} · `,
+          el('time', { dateTime: post.postedAt, title: new Date(post.postedAt).toLocaleString(), textContent: day(post.postedAt) })))),
     el('div', { className: 'text', textContent: post.text }));
   if (post.quoted) node.append(el('blockquote', { textContent: post.quoted }));
-  for (const url of post.images) node.append(await mediaElement(url, 'img'));
-  for (const url of post.videos) node.append(await mediaElement(url, 'video'));
+
+  const media = [];
+  for (const url of post.images) media.push(await mediaElement(url, 'img', post.handle));
+  for (const url of post.videos) media.push(await mediaElement(url, 'video', post.handle));
+  if (media.length) node.append(el('div', { className: media.length > 1 ? 'media many' : 'media' }, ...media));
 
   const remove = el('button', { textContent: 'Delete' });
   remove.onclick = async () => {
@@ -31,29 +54,54 @@ async function card(post) {
     for (const url of [...post.images, ...post.videos]) await DB.remove('media', url);
     load();
   };
-  node.append(el('div', { className: 'meta' },
-    `${post.reasons.join(', ')} · saved ${new Date(post.savedAt).toLocaleDateString()} · `,
-    el('a', { href: post.url, target: '_blank', textContent: 'original' }), ' ', remove));
+  node.append(el('div', { className: 'foot meta' },
+    ...post.reasons.map((r) => {
+      const pill = el('span', { className: 'reason' }, icon(r), r[0].toUpperCase() + r.slice(1));
+      pill.dataset.reason = r;
+      return pill;
+    }),
+    el('span', { className: 'saved', textContent: `Saved ${day(post.savedAt)}` }),
+    el('div', { className: 'actions' },
+      remove, el('a', { className: 'button', href: post.url, target: '_blank', textContent: 'View on X ↗' }))));
   return node;
+}
+
+function emptyState() {
+  if (!posts.length) return ''; // the headline already says it
+  return el('div', { className: 'empty' },
+    el('h2', { textContent: 'No matches' }),
+    el('p', { textContent: 'Try another word or a different filter.' }));
 }
 
 let renderRun = 0;
 async function render() {
   const run = ++renderRun;
   const q = $('search').value.toLowerCase();
-  const reason = $('filter').value;
   const found = posts.filter((p) =>
     (!reason || p.reasons.includes(reason)) &&
     `${p.name} ${p.handle} ${p.text} ${p.quoted}`.toLowerCase().includes(q));
   const cards = await Promise.all(found.slice(0, limit).map(card));
   if (run !== renderRun) return;
-  $('list').replaceChildren(...cards);
-  $('count').textContent = `${found.length} saved post(s)`;
+  $('list').replaceChildren(...(cards.length ? cards : [emptyState()]));
+  // The headline shows the total, so this line is only for a search or filter.
+  $('count').textContent = found.length && (q || reason) ? `${found.length.toLocaleString()} ${found.length === 1 ? 'match' : 'matches'}` : '';
   $('more').hidden = found.length <= limit;
 }
 
+const filterButtons = [...document.querySelectorAll('#filters button')];
+
 async function load() {
   posts = (await DB.all('posts')).sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+  $('headline').textContent = posts.length
+    ? `You kept ${posts.length.toLocaleString()} ${posts.length === 1 ? 'post' : 'posts'}`
+    : 'Nothing kept yet';
+  $('subline').textContent = posts.length
+    ? 'They live only in this browser, so export a backup now and then.'
+    : 'Like, bookmark or open a post on X and a copy will show up here.';
+  for (const button of filterButtons) {
+    const { reason: r } = button.dataset;
+    button.querySelector('span').textContent = posts.filter((p) => !r || p.reasons.includes(r)).length.toLocaleString();
+  }
   render();
 }
 
@@ -93,6 +141,20 @@ $('file').onchange = async () => {
   }
 };
 
-$('search').oninput = $('filter').onchange = () => { limit = 50; render(); };
+$('search').oninput = () => { limit = 50; render(); };
+for (const button of filterButtons) {
+  button.onclick = () => {
+    reason = button.dataset.reason;
+    for (const b of filterButtons) b.setAttribute('aria-pressed', String(b === button));
+    limit = 50;
+    render();
+  };
+}
+// "/" jumps to search, unless you are already typing there.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target === $('search')) return;
+  e.preventDefault();
+  $('search').focus();
+});
 $('more').onclick = () => { limit += 50; render(); };
 load();

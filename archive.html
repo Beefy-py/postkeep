@@ -4,36 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PostKeep</title>
-<style>
-  :root { color-scheme: light dark; }
-  body { font: 15px/1.5 system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; }
-  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  #search { flex: 1; min-width: 160px; }
-  input, select, button { font: inherit; padding: 6px 10px; }
-  article { border: 1px solid #8886; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
-  .meta { opacity: .65; font-size: 13px; }
-  .text, blockquote { white-space: pre-wrap; overflow-wrap: anywhere; }
-  blockquote { border-left: 3px solid #8886; margin: 8px 0; padding-left: 10px; }
-  img, video { max-width: 100%; border-radius: 8px; margin-top: 8px; }
-</style>
+<link rel="icon" href="icons/icon.svg">
+<link rel="stylesheet" href="archive.css">
 </head>
 <body>
-  <h1>PostKeep</h1>
-  <div class="bar">
-    <input id="search" type="search" placeholder="Search text or author">
-    <select id="filter">
-      <option value="">All</option>
-      <option value="liked">Liked</option>
-      <option value="bookmarked">Bookmarked</option>
-      <option value="opened">Opened</option>
-    </select>
-    <button id="export">Export backup</button>
-    <button id="import">Import</button>
-    <input id="file" type="file" accept="application/json" hidden>
+  <svg hidden>
+    <symbol id="i-all" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></symbol>
+    <symbol id="i-liked" viewBox="0 0 24 24"><path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.3 12 20 12 20z"/></symbol>
+    <symbol id="i-bookmarked" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></symbol>
+    <symbol id="i-opened" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.75"/></symbol>
+  </svg>
+  <div class="page">
+    <header>
+      <div class="bar">
+        <div class="brand"><img src="icons/icon.svg" alt="">PostKeep</div>
+        <button id="import" class="button">Import</button>
+        <button id="export" class="button primary">Export backup</button>
+        <input id="file" type="file" accept="application/json" hidden>
+      </div>
+      <div class="hero">
+        <svg class="doodle loop" viewBox="0 0 84 34" aria-hidden="true"><path d="M2 26c14 6 34 4 40-8 4-9-3-16-9-13-7 4-2 17 10 19 13 2 26-3 39-12"/></svg>
+        <svg class="doodle ribbon" viewBox="0 0 44 60" aria-hidden="true"><path d="M6 4h32v50L22 41 6 54zM14 15h16M14 23h10"/></svg>
+        <h1 id="headline">PostKeep</h1>
+        <p id="subline"></p>
+      </div>
+    </header>
+    <div class="top">
+      <label class="search"><input id="search" type="text" enterkeyhint="search" autocomplete="off" placeholder="Search text or author" aria-label="Search text or author" aria-keyshortcuts="/"><kbd aria-hidden="true" title="Press / to search">/</kbd></label>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter posts">
+      <button data-reason="" aria-pressed="true">All<svg class="icon" aria-hidden="true"><use href="#i-all"/></svg><span></span></button>
+      <button data-reason="liked" aria-pressed="false">Liked<svg class="icon" aria-hidden="true"><use href="#i-liked"/></svg><span></span></button>
+      <button data-reason="bookmarked" aria-pressed="false">Bookmarked<svg class="icon" aria-hidden="true"><use href="#i-bookmarked"/></svg><span></span></button>
+      <button data-reason="opened" aria-pressed="false">Opened<svg class="icon" aria-hidden="true"><use href="#i-opened"/></svg><span></span></button>
+    </div>
+    <p id="count" role="status"></p>
+    <main id="list"></main>
+    <button id="more" class="button" hidden>Show more</button>
   </div>
-  <p id="count" class="meta"></p>
-  <main id="list"></main>
-  <button id="more" hidden>Show more</button>
   <script src="db.js"></script>
   <script src="archive.js"></script>
 </body>
