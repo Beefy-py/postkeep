@@ -29,6 +29,21 @@
         <p id="subline"></p>
       </div>
     </header>
+    <section id="consent" class="consent" aria-labelledby="consent-title" hidden>
+      <h2 id="consent-title">Before PostKeep saves anything</h2>
+      <p>When you like, bookmark or open a post on X, PostKeep saves a copy of it:</p>
+      <ul>
+        <li>The author, text, date, link and any quoted text</li>
+        <li>The images and videos in it</li>
+        <li>Whether you liked, bookmarked or opened it, and when it was saved</li>
+      </ul>
+      <p>To find these posts, it reads the X pages you visit. The copies are used only to show you this archive. They stay in this browser and are never sent to the developer or anyone else. After you agree, refresh any X tabs you have open.</p>
+      <div class="consent-actions">
+        <button id="agree" class="button primary">Agree and start saving</button>
+        <button id="decline" class="button">Not now</button>
+        <a href="https://github.com/Beefy-py/postkeep/blob/main/PRIVACY.md" target="_blank">Privacy policy</a>
+      </div>
+    </section>
     <div class="top">
       <label class="search"><input id="search" type="text" enterkeyhint="search" autocomplete="off" placeholder="Search text or author" aria-label="Search text or author" aria-keyshortcuts="/"><kbd aria-hidden="true" title="Press / to search">/</kbd></label>
     </div>
@@ -41,6 +56,12 @@
     <p id="count" role="status"></p>
     <main id="list"></main>
     <button id="more" class="button" hidden>Show more</button>
+    <footer class="meta">
+      <span id="saving-state" role="status"></span>
+      <button id="saving-toggle"></button>
+      <a href="https://github.com/Beefy-py/postkeep/blob/main/PRIVACY.md" target="_blank">Privacy policy</a>
+      <span>Not affiliated with X Corp.</span>
+    </footer>
   </div>
   <script src="db.js"></script>
   <script src="archive.js"></script>

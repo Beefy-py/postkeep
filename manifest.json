@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "PostKeep",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Keeps a local copy of the posts you like, bookmark or open on X.",
-  "permissions": ["unlimitedStorage"],
+  "permissions": ["storage", "unlimitedStorage"],
   "host_permissions": ["https://pbs.twimg.com/*", "https://video.twimg.com/*"],
   "background": { "service_worker": "background.js" },
   "icons": {
