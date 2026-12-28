@@ -7,9 +7,13 @@ bookmark or open, so you still have them if they are removed.
 1. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and pick this folder.
-4. Refresh any open X tabs.
+4. Click **Agree and start saving** on the page that opens.
+5. Refresh any open X tabs.
 
 Click the PostKeep toolbar icon to open the archive.
+
+Nothing is saved until you agree. You can turn saving off at the bottom of the
+archive page. See the [privacy policy](PRIVACY.md).
 
 ## What gets saved
 Author, text, date, link, quoted post text, images and videos.

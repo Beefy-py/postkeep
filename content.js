@@ -4,7 +4,21 @@
 const apiData = new Map();   // post id -> { text, videos }
 const sent = new Map();      // post id -> signature of what was last saved
 
+let saving = false;          // stays off until you agree on the archive page
+
+chrome.storage.local.get('saving').then((stored) => setSaving(stored.saving));
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.saving) setSaving(changes.saving.newValue);
+});
+
+function setSaving(value) {
+  saving = value === true;
+  if (saving) schedule();
+  else apiData.clear();
+}
+
 window.addEventListener('message', (e) => {
+  if (!saving) return;
   if (e.source !== window || e.data?.source !== 'postkeep') return;
   for (const [id, data] of Object.entries(e.data.tweets)) apiData.set(id, data);
   schedule();
@@ -51,6 +65,7 @@ function reasonsFor(article, id) {
 }
 
 function scan() {
+  if (!saving) return;
   for (const article of document.querySelectorAll('article[data-testid="tweet"]')) {
     const post = extract(article);
     if (!post) continue;

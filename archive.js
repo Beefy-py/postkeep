@@ -158,3 +158,27 @@ document.addEventListener('keydown', (e) => {
 });
 $('more').onclick = () => { limit += 50; render(); };
 load();
+
+// Saving stays off until you agree, and can be turned off again at any time.
+function showSaving(saving) {
+  $('consent').hidden = saving !== undefined;
+  $('saving-state').textContent = saving ? 'Saving is on.' : 'Saving is off.';
+  $('saving-toggle').textContent = saving ? 'Turn off' : 'Turn on';
+  $('saving-toggle').onclick = () => {
+    if (saving) chrome.storage.local.set({ saving: false });
+    else {
+      $('consent').hidden = false; // turning it on always goes through the explanation
+      $('consent').scrollIntoView({ block: 'center' });
+      $('agree').focus();
+    }
+  };
+}
+$('agree').onclick = () => chrome.storage.local.set({ saving: true });
+$('decline').onclick = async () => {
+  await chrome.storage.local.set({ saving: false });
+  $('consent').hidden = true; // no change event fires if it was already off
+};
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.saving) showSaving(changes.saving.newValue);
+});
+chrome.storage.local.get('saving').then((stored) => showSaving(stored.saving));

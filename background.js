@@ -40,7 +40,11 @@ async function saveMedia(url) {
 
 chrome.runtime.onMessage.addListener((message, _sender, reply) => {
   if (message.type !== 'save') return;
-  const write = queue.then(() => savePost(message.post));
+  const write = queue.then(async () => {
+    const { saving } = await chrome.storage.local.get('saving');
+    if (!saving) throw new Error('Saving is turned off');
+    await savePost(message.post);
+  });
   queue = write.catch(() => {});
   write
     .then(async () => {
@@ -49,6 +53,12 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     })
     .catch((err) => reply({ ok: false, error: String(err) }));
   return true;
+});
+
+// Nothing is saved until you agree on the archive page, so show it straight away.
+chrome.runtime.onInstalled.addListener(async () => {
+  const { saving } = await chrome.storage.local.get('saving');
+  if (saving === undefined) chrome.tabs.create({ url: 'archive.html' });
 });
 
 chrome.action.onClicked.addListener(() => chrome.tabs.create({ url: 'archive.html' }));

@@ -72,6 +72,14 @@ button { border: 0; background: none; cursor: pointer; }
 .doodle.loop { left: 0; bottom: 34px; width: 84px; }
 .doodle.ribbon { right: 14px; top: 34px; width: 44px; transform: rotate(14deg); }
 
+/* Consent */
+.consent { padding: 28px; margin-bottom: 20px; border: 1.5px solid var(--ink); border-radius: 24px; }
+.consent h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.02em; }
+.consent p { margin: 0; }
+.consent ul { margin: 10px 0 14px; padding-left: 22px; }
+.consent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+.consent a, footer a { color: inherit; }
+
 /* Search */
 .top { position: sticky; top: 0; z-index: 1; padding: 12px 0; background: var(--bg); }
 .search { position: relative; display: block; max-width: 520px; margin: 0 auto; }
@@ -175,6 +183,8 @@ blockquote { margin: 14px 0 0; padding: 14px 18px; border-radius: 16px; backgrou
 .empty h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.02em; color: var(--ink); }
 .empty p { margin: 0 auto; max-width: 38ch; }
 #more { display: block; margin: 24px auto 0; }
+footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 16px; margin-top: 40px; }
+footer button { padding: 0; margin-left: -10px; text-decoration: underline; }
 
 @media (max-width: 760px) {
   .doodle { display: none; }
